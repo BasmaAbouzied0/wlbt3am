@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cover maker</title>
 <meta name="robots" content="noindex, nofollow">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Quicksand:wght@700&family=Comfortaa:wght@700&family=Source+Serif+4:opsz,wght@8..60,700&family=Archivo+Black&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Quicksand:wght@700&family=Comfortaa:wght@700&family=Source+Serif+4:opsz,wght@8..60,700&family=Archivo+Black&family=Playfair+Display:wght@700&family=Cormorant+Garamond:wght@700&family=Cinzel:wght@600&family=Fredoka:wght@600&family=Dancing+Script:wght@700&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; min-width: 0; }
   body { margin: 0; font: 14px/1.5 Inter, system-ui, sans-serif; color: #33312c; background: linear-gradient(135deg, #f6eefc, #eef6fb 50%, #f3f8ee); min-height: 100vh; }
@@ -17,12 +17,12 @@
   .card { background: rgba(255,255,255,.75); border-radius: 16px; padding: 16px 18px; }
   #out { width: 100%; height: auto; display: block; border-radius: 10px; border: 6px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
   h2 { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: #6b6760; margin: 0 0 10px; text-transform: uppercase; }
-  .designs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
-  @media (max-width: 560px) { .designs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .designs { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; margin-bottom: 16px; }
   .designs button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: none; border: 2px solid transparent; border-radius: 10px; padding: 4px; cursor: pointer; font: 10px Inter, sans-serif; color: #6b6760; text-transform: uppercase; letter-spacing: .03em; }
   .designs button[aria-pressed=true] { border-color: #8fae7c; background: #fff; }
   .designs canvas { width: 100%; display: block; border-radius: 6px; margin-bottom: 4px; }
-  .presets { display: flex; gap: 10px; margin-bottom: 18px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; align-items: center; }
+  .pl { flex-basis: 100%; font-size: 11px; color: #8a867f; margin-top: 2px; }
   .presets button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(0,0,0,.08); cursor: pointer; padding: 0; }
   .presets button[aria-pressed=true] { outline: 2px solid #8fae7c; outline-offset: 2px; }
   .box { background: rgba(255,255,255,.7); border-radius: 12px; padding: 4px 12px; margin-bottom: 18px; }
@@ -70,6 +70,8 @@
     </div>
     <h2>Font</h2>
     <div class="fonts" id="fonts"></div>
+    <h2>More fonts</h2>
+    <div class="fonts" id="fonts2"></div>
     <h2>Size</h2>
     <div class="seg" id="size"></div>
     <h2>Calendar designs</h2>
@@ -77,6 +79,8 @@
       <label class="t">Year <input type="number" id="year" min="1900" max="2200"> <span></span></label>
     </div>
     <div class="seg" id="start"></div>
+    <h2>All 12 months in</h2>
+    <div class="seg" id="pal" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
     <div class="actions">
       <button id="dl">Download image</button>
       <button id="dl12" class="alt">Download all 12 months</button>
@@ -92,25 +96,42 @@
     pink:     { bg:'#fde6ec', text:'#cc6f89', leaf:'#c5d2b6', flower:'#f3b6c6' },
     yellow:   { bg:'#fdf6d8', text:'#d9a62e', leaf:'#c5d0ad', flower:'#f2cf55' },
     blue:     { bg:'#e2f2fd', text:'#4f80b8', leaf:'#bccfbb', flower:'#9cc3ea' },
-    peach:    { bg:'#f8e7d6', text:'#a06b48', leaf:'#bdc9ad', flower:'#d98f7a' }
+    peach:    { bg:'#f8e7d6', text:'#a06b48', leaf:'#bdc9ad', flower:'#d98f7a' },
+    // muted set, from the planner overview "Minimalist" look
+    sage:       { bg:'#d4ddcc', text:'#667645', leaf:'#a3b291', flower:'#eef1e8' },
+    sand:       { bg:'#ebe2d3', text:'#756254', leaf:'#b8ad94', flower:'#f6f0e6' },
+    mauve:      { bg:'#e1d8eb', text:'#7f5e7b', leaf:'#b3a7c0', flower:'#f2edf6' },
+    periwinkle: { bg:'#d5deed', text:'#515f82', leaf:'#a9b6cc', flower:'#eef2f8' },
+    butter:     { bg:'#eeefd0', text:'#978249', leaf:'#c5c597', flower:'#f8f8e8' },
+    rose:       { bg:'#ecd3d9', text:'#9c586d', leaf:'#c9a6ae', flower:'#f7e9ec' },
+    // planner looks
+    cleanpink:    { bg:'#fce8f1', text:'#33262d', leaf:'#eadbee', flower:'#e8c6d8' },
+    softgreen:    { bg:'#eaf9e6', text:'#6d9654', leaf:'#a9c57b', flower:'#ffffff' },
+    mintlavender: { bg:'#e8f8e4', text:'#9073b6', leaf:'#b9cdb0', flower:'#ccbce1' }
   };
   const ORDER = ['green','lavender','pink','yellow','blue','peach']; // Jan..Jun, then repeats
+  const MUTED = ['sage','sand','mauve','periwinkle','butter','rose'];
+  const PRESET_ROWS = [['Botanical', ORDER], ['Muted', MUTED], ['Planner looks', ['cleanpink','softgreen','mintlavender']]];
   const GROUPS = [
-    ['Botanical designs', [['lily','Lily bells'],['lavender','Lavender'],['cherry','Cherry blossom'],['buttercup','Buttercup'],['forget','Forget-me-not'],['berries','Berries']]],
-    ['Pattern designs', [['grid','Grid'],['dots','Dots'],['polka','Polka dots'],['gingham','Gingham'],['stripes','Stripes'],['plaid','Plaid']]],
-    ['Minimalist designs', [['plain','Plain'],['lines','Lines'],['cal1','Calendar 1'],['cal2','Calendar 2'],['num1','Numerical 1'],['num2','Numerical 2']]]
+    ['Botanical designs', [['lily','Lily bells','green'],['lavender','Lavender','lavender'],['cherry','Cherry blossom','pink'],['buttercup','Buttercup','yellow'],['forget','Forget-me-not','blue'],['berries','Berries','peach'],['leafy','Soft leaves','softgreen']]],
+    ['Pattern designs', [['grid','Grid','green'],['dots','Dots','lavender'],['polka','Polka dots','pink'],['gingham','Gingham','yellow'],['stripes','Stripes','blue'],['plaid','Plaid','peach'],['lattice','Lattice','cleanpink']]],
+    ['Minimalist designs', [['plain','Plain','green'],['lines','Lines','lavender'],['cal1','Calendar 1','pink'],['cal2','Calendar 2','yellow'],['num1','Numerical 1','blue'],['num2','Numerical 2','peach']]]
   ];
   const GROUP_OF = {}, THEME_OF = {};
-  GROUPS.forEach(([, ds], g) => ds.forEach(([id], i) => { GROUP_OF[id] = g; THEME_OF[id] = ORDER[i]; }));
+  GROUPS.forEach(([, ds], g) => ds.forEach(([id, , th]) => { GROUP_OF[id] = g; THEME_OF[id] = th; }));
   const ROWS = [['Leaves and stems','Flowers and buds'], ['Lines','Pattern'], ['Lines','Accent']];
-  const FONTS = { default:['Quicksand',700,'Default'], rounded:['Comfortaa',700,'Rounded'], serif:['Source Serif 4',700,'Serif'], block:['Archivo Black',400,'Block'] };
+  // first four are the original's exact fonts; the rest are extras
+  const FONTS = { default:['Quicksand',700,'Default'], rounded:['Comfortaa',700,'Rounded'], serif:['Source Serif 4',700,'Serif'], block:['Archivo Black',400,'Block'],
+    playfair:['Playfair Display',700,'Elegant'], cormorant:['Cormorant Garamond',700,'Classic'], cinzel:['Cinzel',600,'Roman'], fredoka:['Fredoka',600,'Bubbly'],
+    dancing:['Dancing Script',700,'Script'], caveat:['Caveat',700,'Handwritten'] };
+  const ESSENTIAL = ['default','rounded','serif','block'];
   const SIZES = { cover:[1500,600,'Cover'], gallery:[1200,720,'Gallery'], wide:[1500,400,'Slim'] };
   const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
   const $ = id => document.getElementById(id);
   const q = new URLSearchParams(location.search);
   const now = new Date();
-  let s = { d:'lavender', ...THEMES.lavender, mode:'month', m:now.getMonth(), w:1, c:'', font:'default', size:'cover', start:6, year:now.getFullYear() + (now.getMonth() === 11 ? 1 : 0) };
+  let s = { d:'lavender', ...THEMES.lavender, mode:'month', m:now.getMonth(), w:1, c:'', font:'default', size:'cover', start:6, pal:'bright', year:now.getFullYear() + (now.getMonth() === 11 ? 1 : 0) };
   try { Object.assign(s, JSON.parse(localStorage.getItem('coverMaker') || '{}')); } catch {}
   for (const [k, v] of q) if (k in s) s[k] = /^(m|w|start|year)$/.test(k) ? +v : (/^(bg|text|leaf|flower)$/.test(k) ? '#' + v : v);
   if (q.has('embed')) document.body.classList.add('embed');
@@ -174,6 +195,10 @@
     } else if (kind === 'forget') {
       for (let i = 0; i < 5; i++) { ctx.rotate(Math.PI * .4); ctx.beginPath(); ctx.arc(r * .4, 0, r * .33, 0, 7); ctx.fill(); }
       ctx.fillStyle = '#f6d56a'; ctx.beginPath(); ctx.arc(0, 0, r * .17, 0, 7); ctx.fill();
+    } else if (kind === 'leafy') {
+      for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.ellipse(r * .42, 0, r * .42, r * .24, 0, 0, 7); ctx.fill(); }
+      ctx.fillStyle = c.leaf; ctx.beginPath(); ctx.arc(0, 0, r * .12, 0, 7); ctx.fill();
+      ctx.fillStyle = c.flower; ctx.beginPath(); ctx.ellipse(r * 1.1, -r * .5, r * .26, r * .15, -.5, 0, 7); ctx.fill();
     } else if (kind === 'berries') {
       [[0, 0], [r * .7, -r * .35], [r * .55, r * .45], [-r * .1, r * .75]].forEach(([bx, by], i) => {
         ctx.fillStyle = c.flower; ctx.globalAlpha = i % 2 ? .85 : 1;
@@ -190,7 +215,8 @@
     const L = 300, B = 26, P = t => [t * L, -Math.sin(t * Math.PI) * B];
     ctx.strokeStyle = c.leaf; ctx.fillStyle = c.leaf; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
     ctx.beginPath(); for (let t = 0; t <= 1.001; t += .05) ctx.lineTo(...P(t)); ctx.stroke();
-    [[.08, 1], [.16, -1], [.4, 1], [.48, -1], [.7, 1], [.78, -1], [.9, 1]].forEach(([t, sd]) => { const [px, py] = P(t); leaf(ctx, px, py, sd * .85 - .1, 62 - t * 20); });
+    const lf = kind === 'leafy' ? 1.6 : 1;
+    [[.08, 1], [.16, -1], [.4, 1], [.48, -1], [.7, 1], [.78, -1], [.9, 1]].forEach(([t, sd]) => { const [px, py] = P(t); leaf(ctx, px, py, sd * .85 - .1, (62 - t * 20) * lf); });
     [[.26, -1], [.5, 1], [.72, -1]].forEach(([t, sd]) => {
       const [px, py] = P(t), ang = sd * .7, len = 100;
       const ex = px + Math.cos(ang) * len, ey = py + Math.sin(ang) * len;
@@ -227,6 +253,11 @@
       band(true, 32 * k, 64 * k, .45, c.flower); band(false, 32 * k, 64 * k, .45, c.flower);
     } else if (d === 'stripes') {
       band(true, 38 * k, 76 * k, .7, c.flower);
+    } else if (d === 'lattice') {
+      ctx.strokeStyle = c.flower; ctx.lineWidth = Math.max(1, 2.5 * k); ctx.globalAlpha = .9;
+      const st = 70 * k; ctx.beginPath();
+      for (let x = -H; x < W + H; x += st) { ctx.moveTo(x, 0); ctx.lineTo(x + H, H); ctx.moveTo(x, H); ctx.lineTo(x + H, 0); }
+      ctx.stroke();
     } else if (d === 'plaid') {
       band(true, 70 * k, 170 * k, .4, c.flower); band(false, 70 * k, 170 * k, .4, c.flower);
       ctx.globalAlpha = .9; ctx.fillStyle = c.leaf;
@@ -314,9 +345,13 @@
     }
   };
 
-  $('presets').innerHTML = ORDER.map(t => `<button data-p="${t}" aria-label="${t}" style="background:${THEMES[t].bg}"></button>`).join('');
+  $('presets').innerHTML = PRESET_ROWS.map(([n, list]) => `<span class="pl">${n}</span>` +
+    list.map(t => `<button data-p="${t}" aria-label="${t}" title="${t}" style="background:linear-gradient(135deg, ${THEMES[t].bg} 55%, ${THEMES[t].text} 55%)"></button>`).join('')).join('');
   $('m').innerHTML = MON.map((n, i) => `<option value="${i}">${n.slice(0, 3)}</option>`).join('');
-  $('fonts').innerHTML = Object.entries(FONTS).map(([id, [f, w, n]]) => `<button data-f="${id}"><b style="font-family:'${f}';font-weight:${w}">Ag</b>${n}</button>`).join('');
+  const fontBtn = ([id, [f, w, n]]) => `<button data-f="${id}"><b style="font-family:'${f}';font-weight:${w}">Ag</b>${n}</button>`;
+  $('fonts').innerHTML = Object.entries(FONTS).filter(([id]) => ESSENTIAL.includes(id)).map(fontBtn).join('');
+  $('fonts2').innerHTML = Object.entries(FONTS).filter(([id]) => !ESSENTIAL.includes(id)).map(fontBtn).join('');
+  $('pal').innerHTML = [['bright', 'Botanical colours'], ['muted', 'Muted colours']].map(([v, n]) => `<button data-pal="${v}">${n}</button>`).join('');
   $('size').innerHTML = Object.entries(SIZES).map(([id, [w, h, n]]) => `<button data-s="${id}">${n}<br>${w}×${h}</button>`).join('');
   $('start').innerHTML = [[6, 'Saturday'], [0, 'Sunday'], [1, 'Monday']].map(([v, n]) => `<button data-st="${v}">${n}</button>`).join('');
 
@@ -331,6 +366,7 @@
     for (const b of document.querySelectorAll('[data-f]')) b.setAttribute('aria-pressed', b.dataset.f === s.font);
     for (const b of document.querySelectorAll('[data-s]')) b.setAttribute('aria-pressed', b.dataset.s === s.size);
     for (const b of document.querySelectorAll('[data-st]')) b.setAttribute('aria-pressed', +b.dataset.st === s.start);
+    for (const b of document.querySelectorAll('[data-pal]')) b.setAttribute('aria-pressed', b.dataset.pal === s.pal);
     $('m').value = s.m; $('w').value = s.w; $('c').value = s.c; $('year').value = s.year;
     document.querySelector(`[name=mode][value=${s.mode}]`).checked = true;
     colours(); thumbs(); render();
@@ -343,6 +379,7 @@
     else if (t.dataset.f) s.font = t.dataset.f;
     else if (t.dataset.s) s.size = t.dataset.s;
     else if (t.dataset.st) s.start = +t.dataset.st;
+    else if (t.dataset.pal) s.pal = t.dataset.pal;
     else return;
     sync();
   });
@@ -372,7 +409,7 @@
     const [W, H] = SIZES[s.size], cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     for (let i = 0; i < 12; i++) {
       const g = GROUP_OF[s.d], d = g === 0 ? GROUPS[0][1][i % 6][0] : s.d;
-      const st = { ...s, ...THEMES[ORDER[i % 6]], d, mode: 'month', m: i };
+      const st = { ...s, ...THEMES[(s.pal === 'muted' ? MUTED : ORDER)[i % 6]], d, mode: 'month', m: i };
       draw(cv.getContext('2d'), W, H, st);
       await save(cv, String(i + 1).padStart(2, '0') + ' ' + MON[i]);
       await new Promise(r => setTimeout(r, 350));
