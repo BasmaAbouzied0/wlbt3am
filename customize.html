@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar settings</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:wght@400&family=IBM+Plex+Mono&family=Archivo+Black&family=Comfortaa&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; font: 15px/1.5 Inter, system-ui, sans-serif; color: #2f2d28; background: #f6f4f1; }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px 16px; display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  @media (max-width: 760px) { main { grid-template-columns: minmax(0, 1fr); } }
+  .preview { background: #fff; border-radius: 12px; padding: 16px; position: sticky; top: 16px; align-self: start; }
+  .preview.dark { background: #191919; }
+  iframe { width: 100%; aspect-ratio: 16 / 13; border: 0; display: block; }
+  section { background: #fff; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
+  h2 { font-size: 13px; font-weight: 600; margin: 0 0 10px; color: #7d7a75; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .row:last-child { margin-bottom: 0; }
+  .sw { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #d8d4ce; cursor: pointer; padding: 0; }
+  .sw[aria-pressed=true] { outline: 2px solid #2f2d28; outline-offset: 2px; }
+  .pill { border: 1px solid #d8d4ce; background: #fff; border-radius: 8px; padding: 8px 12px; min-height: 40px; cursor: pointer; font: inherit; }
+  .pill[aria-pressed=true] { border-color: #2f2d28; background: #2f2d28; color: #fff; }
+  .font b { display: block; font-size: 20px; font-weight: 400; }
+  input[type=color] { width: 40px; height: 36px; border: 0; padding: 0; background: none; cursor: pointer; }
+  label.t { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; cursor: pointer; }
+  label.t input { width: 20px; height: 20px; }
+  .link { display: flex; gap: 8px; margin-top: 14px; }
+  .link input { flex: 1; font: 13px ui-monospace, monospace; padding: 10px; border: 1px solid #d8d4ce; border-radius: 8px; }
+  .link button { border: 0; background: #2f2d28; color: #fff; border-radius: 8px; padding: 0 16px; font: inherit; cursor: pointer; min-height: 44px; }
+  button:focus-visible, input:focus-visible { outline: 2px solid #387dc9; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="preview" id="pv">
+    <iframe id="frame" title="Calendar preview"></iframe>
+    <div class="link"><input id="url" readonly aria-label="Embed link"><button id="copy">Copy</button></div>
+  </div>
+  <div>
+    <section>
+      <h2>Font</h2>
+      <div class="row" id="font"></div>
+      <h2>Shape</h2>
+      <label class="t">Month header panel <input type="checkbox" id="header" checked></label>
+      <label class="t">Rounded corners <input type="checkbox" id="round" checked></label>
+    </section>
+    <section>
+      <h2>Card colour</h2>
+      <div class="row" id="card"></div>
+      <h2>Header panel colour</h2>
+      <div class="row" id="panel"></div>
+      <h2>Font colour</h2>
+      <div class="row" id="text"></div>
+      <label class="t">Dark mode (dark Notion background) <input type="checkbox" id="dark"></label>
+    </section>
+    <section>
+      <h2>Settings</h2>
+      <label class="t">Show year <input type="checkbox" id="year" checked></label>
+      <h2 style="margin-top:10px">Week starts on</h2>
+      <div class="row" id="start"></div>
+    </section>
+  </div>
+</main>
+<script>
+{
+  const CARD = { white:'#ffffff', gray:'#f9f8f7', brown:'#f5ede9', orange:'#fbebde', yellow:'#f9f3dc', green:'#e8f1ec', blue:'#e5f2fc', purple:'#f3ebf9', pink:'#fae9f1', red:'#fce9e7' };
+  const TEXT = { dark:'#3a3830', white:'#ffffff', gray:'#7d7a75', brown:'#9f765a', orange:'#d27b2d', yellow:'#cb9434', green:'#50946e', blue:'#387dc9', purple:'#9a6bb4', pink:'#c14c8a', red:'#cf5148' };
+  const FONTS = [['default','Inter'],['serif','Source Serif 4'],['mono','IBM Plex Mono'],['block','Archivo Black'],['rounded','Comfortaa']];
+  const s = { font:'serif', card:'purple', panel:'match', text:'auto', start:'sat' };
+  const $ = id => document.getElementById(id);
+
+  const swatches = (id, map, extra) => {
+    $(id).innerHTML = (extra || '') +
+      Object.entries(map).map(([k, c]) => `<button class="sw" data-v="${k}" title="${k}" aria-label="${k}" style="background:${c}"></button>`).join('') +
+      `<input type="color" data-custom aria-label="Custom ${id} colour">`;
+  };
+  swatches('card', CARD);
+  swatches('panel', CARD, '<button class="pill" data-v="match">Match the card</button>');
+  swatches('text', TEXT, '<button class="pill" data-v="auto">Auto contrast</button>');
+  $('font').innerHTML = FONTS.map(([k, f]) => `<button class="pill font" data-v="${k}"><b style="font-family:'${f}'">Ag</b>${k[0].toUpperCase() + k.slice(1)}</button>`).join('');
+  $('start').innerHTML = [['sat','Saturday'],['sun','Sunday'],['mon','Monday']].map(([k, n]) => `<button class="pill" data-v="${k}">${n}</button>`).join('');
+
+  const base = location.href.replace(/[^/]*([?#].*)?$/, '');
+  const update = () => {
+    for (const id of ['font','card','panel','text','start'])
+      for (const b of $(id).querySelectorAll('[data-v]')) b.setAttribute('aria-pressed', b.dataset.v === s[id]);
+    const p = new URLSearchParams(s);
+    for (const id of ['header','round','year','dark']) p.set(id, $(id).checked ? '1' : '0');
+    const url = base + '?' + p.toString();
+    $('url').value = url;
+    $('frame').src = url;
+    $('pv').classList.toggle('dark', $('dark').checked);
+  };
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-v]');
+    if (!b) return;
+    s[b.closest('.row').id] = b.dataset.v;
+    update();
+  });
+  document.addEventListener('input', e => {
+    if (e.target.dataset.custom !== undefined) s[e.target.closest('.row').id] = e.target.value.slice(1);
+    update();
+  });
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText($('url').value); $('copy').textContent = 'Copied'; }
+    catch { $('url').select(); $('copy').textContent = 'Press Ctrl+C'; }
+    setTimeout(() => $('copy').textContent = 'Copy', 1500);
+  };
+  update();
+}
+</script>
+</body>
+</html>
