@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  /* fills the whole embed block at any size; text scales with the smaller side */
+  :root { --u: min(6.2vw, 8.4vh); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: transparent; color: var(--ink); }
+  .cal { width: 100vw; height: 100vh; background: var(--card); overflow: hidden; display: flex; flex-direction: column; }
+  .round { border-radius: min(14px, 3vmin); }
+  header { background: var(--panel); display: flex; align-items: center; justify-content: space-between;
+    padding: calc(var(--u) * .45) 6vw; flex: none; }
+  h1 { font-size: var(--u); font-weight: 700; letter-spacing: .02em; text-transform: uppercase; cursor: pointer; user-select: none; white-space: nowrap; }
+  h1 span { color: var(--muted); }
+  button { background: none; border: 0; cursor: pointer; color: var(--muted); width: calc(var(--u) * .9); height: calc(var(--u) * .9);
+    display: grid; place-items: center; border-radius: 50%; flex: none; }
+  button:hover { color: var(--ink); }
+  button:focus-visible { outline: 2px solid var(--ink); }
+  button svg { width: 70%; height: 70%; }
+  .grid { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); align-items: center; text-align: center;
+    padding: calc(var(--u) * .25) 4vw calc(var(--u) * .35); }
+  .dow { font-weight: 700; color: var(--muted); font-size: calc(var(--u) * .5); }
+  .day { font-size: calc(var(--u) * .62); line-height: 1; width: calc(var(--u) * 1.1); height: calc(var(--u) * 1.1);
+    display: grid; place-items: center; margin: auto; border-radius: 50%; }
+  .today { background: var(--ink); color: var(--card); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="cal" id="cal">
+  <header>
+    <button id="prev" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4l-8 8 8 8"/></svg></button>
+    <h1 id="title" title="Back to today"></h1>
+    <button id="next" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4l8 8-8 8"/></svg></button>
+  </header>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+{
+  // Presets match Notion callout colours. light card, dark-mode card, text/accent
+  const CARD = { white:'#ffffff', gray:'#f9f8f7', brown:'#f5ede9', orange:'#fbebde', yellow:'#f9f3dc', green:'#e8f1ec', blue:'#e5f2fc', purple:'#f3ebf9', pink:'#fae9f1', red:'#fce9e7' };
+  const DARK = { white:'#202020', gray:'#2f2f2f', brown:'#3a2e28', orange:'#3d2c1f', yellow:'#3b3320', green:'#233128', blue:'#1f2c3a', purple:'#2e2538', pink:'#37232e', red:'#3a2422' };
+  const TEXT = { dark:'#3a3830', white:'#ffffff', gray:'#7d7a75', brown:'#9f765a', orange:'#d27b2d', yellow:'#cb9434', green:'#50946e', blue:'#387dc9', purple:'#9a6bb4', pink:'#c14c8a', red:'#cf5148' };
+  const FONTS = {
+    default: ['Inter', 'Inter:wght@400;700', 'system-ui, sans-serif'],
+    serif: ['Source Serif 4', 'Source+Serif+4:opsz,wght@8..60,400;8..60,700', 'Georgia, serif'],
+    mono: ['IBM Plex Mono', 'IBM+Plex+Mono:wght@400;700', 'ui-monospace, monospace'],
+    block: ['Archivo Black', 'Archivo+Black', 'system-ui, sans-serif'],
+    rounded: ['Comfortaa', 'Comfortaa:wght@400;700', 'system-ui, sans-serif']
+  };
+  const q = new URLSearchParams(location.search);
+  const get = (k, d) => q.get(k) ?? d;
+  const hex = v => /^[0-9a-f]{6}$/i.test(v || '') ? '#' + v : null;
+  const dark = get('dark', '0') === '1';
+
+  const cardKey = get('card', 'purple');
+  const card = hex(cardKey) || (dark ? DARK : CARD)[cardKey] || CARD.purple;
+  const accent = TEXT[cardKey === 'white' ? 'gray' : cardKey] || (dark ? '#ffffff' : '#000000');
+  const tone = (base, acc) => `color-mix(in srgb, ${base} ${dark ? 80 : 75}%, ${acc})`;
+
+  const panelKey = get('panel', 'match');
+  const panel = hex(panelKey) ||
+    (panelKey === 'match' ? tone(card, accent)
+      : (dark ? DARK : CARD)[panelKey] ? tone((dark ? DARK : CARD)[panelKey], TEXT[panelKey === 'white' ? 'gray' : panelKey]) : tone(card, accent));
+
+  const lum = h => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
+  const textKey = get('text', 'auto');
+  const ink = hex(textKey) || TEXT[textKey] || (lum(card) > 0.55 ? TEXT.dark : '#ebe8e3');
+
+  const f = FONTS[get('font', 'serif')] || FONTS.serif;
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'https://fonts.googleapis.com/css2?family=' + f[1] + '&display=swap';
+  document.head.appendChild(link);
+
+  const root = document.documentElement.style;
+  root.setProperty('--card', card);
+  root.setProperty('--panel', get('header', '1') === '1' ? panel : card);
+  root.setProperty('--ink', ink);
+  root.setProperty('--muted', `color-mix(in srgb, ${ink} 60%, ${card})`);
+  document.body.style.fontFamily = `"${f[0]}", ${f[2]}`;
+  if (get('round', '1') === '1') document.getElementById('cal').classList.add('round');
+
+  const showYear = get('year', '1') === '1';
+  const start = { sat: 6, sun: 0, mon: 1 }[get('start', 'sat')] ?? 6;
+  const NAMES = ['S','M','T','W','T','F','S'];
+  const DOW = Array.from({ length: 7 }, (_, i) => NAMES[(start + i) % 7]);
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  let view = new Date(); view.setDate(1);
+
+  const render = () => {
+    const y = view.getFullYear(), m = view.getMonth(), now = new Date();
+    document.getElementById('title').innerHTML = MONTHS[m] + (showYear ? ' <span>' + y + '</span>' : '');
+    const lead = (new Date(y, m, 1).getDay() - start + 7) % 7;
+    const days = new Date(y, m + 1, 0).getDate();
+    let html = DOW.map(d => '<div class="dow">' + d + '</div>').join('') + '<div></div>'.repeat(lead);
+    for (let d = 1; d <= days; d++) {
+      const t = d === now.getDate() && m === now.getMonth() && y === now.getFullYear();
+      html += '<div class="day' + (t ? ' today' : '') + '">' + d + '</div>';
+    }
+    const grid = document.getElementById('grid');
+    grid.style.gridTemplateRows = `.7fr repeat(${Math.ceil((lead + days) / 7)}, 1fr)`;
+    grid.innerHTML = html;
+  };
+  document.getElementById('prev').onclick = () => { view.setMonth(view.getMonth() - 1); render(); };
+  document.getElementById('next').onclick = () => { view.setMonth(view.getMonth() + 1); render(); };
+  document.getElementById('title').onclick = () => { view = new Date(); view.setDate(1); render(); };
+  render();
+}
+</script>
+</body>
+</html>
