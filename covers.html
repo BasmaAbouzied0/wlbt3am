@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cover maker</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Nunito:wght@900&family=Comfortaa:wght@700&family=Source+Serif+4:opsz,wght@8..60,700&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; font: 14px/1.5 Inter, system-ui, sans-serif; color: #33312c; background: linear-gradient(135deg, #f6eefc, #eef6fb 50%, #f3f8ee); min-height: 100vh; }
+  nav { display: flex; gap: 6px; justify-content: center; padding: 14px; }
+  nav a { padding: 6px 14px; border-radius: 99px; color: #6b6760; text-decoration: none; }
+  nav a[aria-current] { background: #fff; color: #33312c; }
+  main { max-width: 1180px; margin: 0 auto; padding: 0 16px 32px; display: grid; gap: 18px; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; }
+  @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } }
+  .card { background: rgba(255,255,255,.75); border-radius: 16px; padding: 16px 18px; }
+  #out { width: 100%; height: auto; display: block; border-radius: 10px; border: 6px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  h2 { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: #6b6760; margin: 0 0 10px; text-transform: uppercase; }
+  .designs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+  @media (max-width: 560px) { .designs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .designs button { background: none; border: 2px solid transparent; border-radius: 10px; padding: 4px; cursor: pointer; font: 10px Inter, sans-serif; color: #6b6760; text-transform: uppercase; letter-spacing: .03em; }
+  .designs button[aria-pressed=true] { border-color: #8fae7c; background: #fff; }
+  .designs canvas { width: 100%; display: block; border-radius: 6px; margin-bottom: 4px; }
+  .presets { display: flex; gap: 10px; margin-bottom: 18px; }
+  .presets button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(0,0,0,.08); cursor: pointer; padding: 0; }
+  .presets button[aria-pressed=true] { outline: 2px solid #8fae7c; outline-offset: 2px; }
+  .box { background: rgba(255,255,255,.7); border-radius: 12px; padding: 4px 12px; margin-bottom: 18px; }
+  .r { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #efece8; }
+  .r:last-child { border-bottom: 0; }
+  .r input[type=color] { width: 30px; height: 30px; border: 0; border-radius: 50%; padding: 0; background: none; cursor: pointer; }
+  .r input[type=text] { width: 86px; font: 12px ui-monospace, monospace; padding: 6px 8px; border: 1px solid #e3dfda; border-radius: 6px; text-transform: uppercase; }
+  .t { display: grid; grid-template-columns: minmax(0, 1fr) auto 24px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #efece8; }
+  .t:last-child { border-bottom: 0; }
+  .t select, .t input[type=text], .t input[type=number] { font: inherit; padding: 6px 8px; border: 1px solid #e3dfda; border-radius: 6px; background: #fff; width: 120px; }
+  .t input[type=radio] { width: 18px; height: 18px; accent-color: #8fae7c; }
+  .fonts, .seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+  .seg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fonts button, .seg button { background: #fff; border: 2px solid transparent; border-radius: 10px; padding: 8px 4px; cursor: pointer; font: 10px Inter, sans-serif; text-transform: uppercase; color: #6b6760; min-height: 44px; }
+  .fonts b { display: block; font-size: 22px; color: #33312c; text-transform: none; }
+  .fonts button[aria-pressed=true], .seg button[aria-pressed=true] { border-color: #8fae7c; }
+  .actions { display: grid; gap: 8px; }
+  .actions button { min-height: 44px; border: 0; border-radius: 10px; font: 600 14px Inter, sans-serif; cursor: pointer; background: #7d9a6c; color: #fff; }
+  .actions button.alt { background: #fff; color: #33312c; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #387dc9; outline-offset: 2px; }
+  body.embed { background: transparent; min-height: 0; }
+  body.embed nav, body.embed .side, body.embed .pick { display: none; }
+  body.embed main { display: block; padding: 0; max-width: none; }
+  body.embed .card { padding: 0; background: none; }
+  body.embed #out { border: 0; border-radius: 0; box-shadow: none; }
+</style>
+</head>
+<body>
+<nav><a href="customize.html">Calendar</a><a href="covers.html" aria-current="page">Covers</a></nav>
+<main>
+  <div class="card">
+    <canvas id="out" width="1500" height="600"></canvas>
+    <div class="pick" id="designs" style="margin-top:18px"></div>
+  </div>
+  <div class="card side">
+    <h2>Colour presets</h2>
+    <div class="presets" id="presets"></div>
+    <h2>Colours</h2>
+    <div class="box" id="colours"></div>
+    <h2>Text</h2>
+    <div class="box">
+      <label class="t">Month <select id="m"></select> <input type="radio" name="mode" value="month" checked></label>
+      <label class="t">Week <input type="number" id="w" min="1" max="53" value="1"> <input type="radio" name="mode" value="week"></label>
+      <label class="t">Custom <input type="text" id="c" maxlength="12" placeholder="Custom text"> <input type="radio" name="mode" value="custom"></label>
+    </div>
+    <h2>Font</h2>
+    <div class="fonts" id="fonts"></div>
+    <h2>Size</h2>
+    <div class="seg" id="size"></div>
+    <h2>Calendar designs</h2>
+    <div class="box">
+      <label class="t">Year <input type="number" id="year" min="1900" max="2200"> <span></span></label>
+    </div>
+    <div class="seg" id="start"></div>
+    <div class="actions">
+      <button id="dl">Download image</button>
+      <button id="dl12" class="alt">Download all 12 months</button>
+      <button id="embed" class="alt">Copy embed link</button>
+    </div>
+  </div>
+</main>
+<script>
+{
+  const THEMES = {
+    green:    { bg:'#e8f8e4', text:'#6a9a5a', leaf:'#b9cdb0', flower:'#fbfdf5' },
+    lavender: { bg:'#f1e7fd', text:'#9073b6', leaf:'#c2d0b6', flower:'#ccbce1' },
+    pink:     { bg:'#fde6ec', text:'#cc6f89', leaf:'#c5d2b6', flower:'#f3b6c6' },
+    yellow:   { bg:'#fdf6d8', text:'#d9a62e', leaf:'#c5d0ad', flower:'#f2cf55' },
+    blue:     { bg:'#e2f2fd', text:'#4f80b8', leaf:'#bccfbb', flower:'#9cc3ea' },
+    peach:    { bg:'#f8e7d6', text:'#a06b48', leaf:'#bdc9ad', flower:'#d98f7a' }
+  };
+  const ORDER = ['green','lavender','pink','yellow','blue','peach']; // Jan..Jun, then repeats
+  const GROUPS = [
+    ['Botanical designs', [['lily','Lily bells'],['lavender','Lavender'],['cherry','Cherry blossom'],['buttercup','Buttercup'],['forget','Forget-me-not'],['berries','Berries']]],
+    ['Pattern designs', [['grid','Grid'],['dots','Dots'],['polka','Polka dots'],['gingham','Gingham'],['stripes','Stripes'],['plaid','Plaid']]],
+    ['Minimalist designs', [['plain','Plain'],['lines','Lines'],['cal1','Calendar 1'],['cal2','Calendar 2'],['num1','Numerical 1'],['num2','Numerical 2']]]
+  ];
+  const GROUP_OF = {}, THEME_OF = {};
+  GROUPS.forEach(([, ds], g) => ds.forEach(([id], i) => { GROUP_OF[id] = g; THEME_OF[id] = ORDER[i]; }));
+  const ROWS = [['Leaves and stems','Flowers and buds'], ['Lines','Pattern'], ['Lines','Accent']];
+  const FONTS = { default:['Nunito',900,'Default'], rounded:['Comfortaa',700,'Rounded'], serif:['Source Serif 4',700,'Serif'], block:['Archivo Black',400,'Block'] };
+  const SIZES = { cover:[1500,600,'Cover'], gallery:[1200,720,'Gallery'], wide:[1500,400,'Slim'] };
+  const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  const $ = id => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  const now = new Date();
+  let s = { d:'lavender', ...THEMES.lavender, mode:'month', m:now.getMonth(), w:1, c:'', font:'default', size:'cover', start:6, year:now.getFullYear() + (now.getMonth() === 11 ? 1 : 0) };
+  try { Object.assign(s, JSON.parse(localStorage.getItem('coverMaker') || '{}')); } catch {}
+  for (const [k, v] of q) if (k in s) s[k] = /^(m|w|start|year)$/.test(k) ? +v : (/^(bg|text|leaf|flower)$/.test(k) ? '#' + v : v);
+  if (q.has('embed')) document.body.classList.add('embed');
+
+  /* ---------- drawing ---------- */
+  const label = (st, full) => st.mode === 'week' ? 'WEEK ' + st.w : st.mode === 'custom' ? (st.c || ' ') : full ? MON[st.m].toUpperCase() : MON[st.m].slice(0, 3).toUpperCase();
+  const fontOf = (st, px) => `${FONTS[st.font][1]} ${px}px "${FONTS[st.font][0]}"`;
+
+  const text = (ctx, st, str, x, y, px, color, max, spacing = 0) => {
+    ctx.font = fontOf(st, px);
+    ctx.letterSpacing = spacing + 'px';
+    const w = ctx.measureText(str).width;
+    if (w > max) { px *= max / w; ctx.font = fontOf(st, px); }
+    ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(str, x, y);
+    ctx.letterSpacing = '0px';
+    return Math.min(w, max);
+  };
+
+  const leaf = (ctx, x, y, a, len) => {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+    ctx.beginPath(); ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(len * .45, -len * .32, len, 0);
+    ctx.quadraticCurveTo(len * .45, len * .32, 0, 0);
+    ctx.fill(); ctx.restore();
+  };
+
+  const flower = (ctx, kind, c, x, y, a, r) => {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+    ctx.fillStyle = c.flower;
+    const centre = col => { ctx.fillStyle = col; ctx.globalAlpha = .55; };
+    if (kind === 'lily') {
+      ctx.strokeStyle = c.leaf; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(r * 1.6, -r * .6, r * 3, r * .2); ctx.stroke();
+      [[r * .7, -r * .1, .8], [r * 1.6, -r * .2, .95], [r * 2.5, r * .05, 1.05]].forEach(([bx, by, sz]) => {
+        const b = r * .62 * sz;
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by + r * .55); ctx.stroke();
+        ctx.save(); ctx.translate(bx, by + r * .55 + b);
+        ctx.beginPath(); ctx.moveTo(-b * .8, 0);
+        ctx.bezierCurveTo(-b * .85, -b * 1.25, b * .85, -b * 1.25, b * .8, 0);
+        ctx.lineTo(b * .5, b * .22); ctx.lineTo(b * .25, -b * .04); ctx.lineTo(0, b * .24);
+        ctx.lineTo(-b * .25, -b * .04); ctx.lineTo(-b * .5, b * .22); ctx.closePath();
+        ctx.fillStyle = c.flower; ctx.fill(); ctx.lineWidth = 1.8; ctx.stroke(); ctx.restore();
+      });
+    } else if (kind === 'lavender') {
+      ctx.strokeStyle = c.leaf; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(r * 3.4, 0); ctx.stroke();
+      for (let i = 0; i < 9; i++) {
+        const sz = 1 - i * .07;
+        ctx.globalAlpha = i % 2 ? .8 : 1;
+        ctx.beginPath(); ctx.ellipse(r * .5 + i * r * .34, (i % 2 ? 1 : -1) * r * .2, r * .3 * sz, r * .2 * sz, (i % 2 ? .5 : -.5), 0, 7); ctx.fill();
+      }
+    } else if (kind === 'cherry') {
+      for (let i = 0; i < 5; i++) { ctx.rotate(Math.PI * .4); ctx.beginPath(); ctx.ellipse(r * .55, 0, r * .52, r * .38, 0, 0, 7); ctx.fill(); }
+      centre(c.text); ctx.beginPath(); ctx.arc(0, 0, r * .2, 0, 7); ctx.fill();
+      ctx.globalAlpha = 1; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+      for (let i = 0; i < 5; i++) { ctx.rotate(Math.PI * .4); ctx.beginPath(); ctx.moveTo(r * .22, 0); ctx.lineTo(r * .45, 0); ctx.stroke(); }
+    } else if (kind === 'buttercup') {
+      for (let i = 0; i < 5; i++) { ctx.rotate(Math.PI * .4); ctx.beginPath(); ctx.arc(r * .5, 0, r * .46, 0, 7); ctx.fill(); }
+      centre(c.text); ctx.beginPath(); ctx.arc(0, 0, r * .3, 0, 7); ctx.fill();
+    } else if (kind === 'forget') {
+      for (let i = 0; i < 5; i++) { ctx.rotate(Math.PI * .4); ctx.beginPath(); ctx.arc(r * .4, 0, r * .33, 0, 7); ctx.fill(); }
+      ctx.fillStyle = '#f6d56a'; ctx.beginPath(); ctx.arc(0, 0, r * .17, 0, 7); ctx.fill();
+    } else if (kind === 'berries') {
+      [[0, 0], [r * .7, -r * .35], [r * .55, r * .45], [-r * .1, r * .75]].forEach(([bx, by], i) => {
+        ctx.fillStyle = c.flower; ctx.globalAlpha = i % 2 ? .85 : 1;
+        ctx.beginPath(); ctx.arc(bx, by, r * .4, 0, 7); ctx.fill();
+        ctx.globalAlpha = .45; ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(bx - r * .13, by - r * .13, r * .1, 0, 7); ctx.fill();
+      });
+    }
+    ctx.restore();
+  };
+
+  const sprig = (ctx, kind, c, x, y, a, sc, flip) => {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sc, sc * flip);
+    const L = 300, B = 26, P = t => [t * L, -Math.sin(t * Math.PI) * B];
+    ctx.strokeStyle = c.leaf; ctx.fillStyle = c.leaf; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+    ctx.beginPath(); for (let t = 0; t <= 1.001; t += .05) ctx.lineTo(...P(t)); ctx.stroke();
+    [[.1, 1], [.2, -1], [.42, 1], [.5, -1], [.74, 1], [.82, -1]].forEach(([t, sd]) => { const [px, py] = P(t); leaf(ctx, px, py, sd * .85 - .1, 50 - t * 18); });
+    [[.32, -1], [.62, 1]].forEach(([t, sd]) => {
+      const [px, py] = P(t), ang = sd * .7, len = 92;
+      const ex = px + Math.cos(ang) * len, ey = py + Math.sin(ang) * len;
+      ctx.strokeStyle = c.leaf; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(px + Math.cos(ang - sd * .3) * len * .5, py + Math.sin(ang - sd * .3) * len * .5, ex, ey); ctx.stroke();
+      ctx.fillStyle = c.leaf; leaf(ctx, px + Math.cos(ang) * len * .45, py + Math.sin(ang) * len * .45, ang + sd * .9, 34);
+      flower(ctx, kind, c, ex, ey, ang, 20);
+    });
+    const [tx, ty] = P(1);
+    flower(ctx, kind, c, tx, ty, 0, 24);
+    if (kind !== 'lily' && kind !== 'lavender') { flower(ctx, kind, c, ...P(.9), .4, 15); }
+    ctx.restore();
+  };
+
+  const pattern = (ctx, W, H, d, c, k) => {
+    ctx.save();
+    const band = (vert, w, step, alpha, col) => {
+      ctx.globalAlpha = alpha; ctx.fillStyle = col;
+      for (let p = 0; p < (vert ? W : H); p += step) vert ? ctx.fillRect(p, 0, w, H) : ctx.fillRect(0, p, W, w);
+    };
+    if (d === 'grid') {
+      ctx.strokeStyle = c.flower; ctx.globalAlpha = .9; ctx.lineWidth = Math.max(1, 2 * k);
+      const st = 44 * k; ctx.beginPath();
+      for (let x = st / 2; x < W; x += st) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+      for (let y = st / 2; y < H; y += st) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+      ctx.stroke();
+    } else if (d === 'dots' || d === 'polka') {
+      const st = (d === 'dots' ? 34 : 78) * k, r = (d === 'dots' ? 3.5 : 12) * k;
+      ctx.fillStyle = c.flower;
+      for (let y = 0, row = 0; y < H + st; y += st, row++)
+        for (let x = (d === 'polka' && row % 2 ? st / 2 : 0); x < W + st; x += st) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+    } else if (d === 'gingham') {
+      band(true, 32 * k, 64 * k, .45, c.flower); band(false, 32 * k, 64 * k, .45, c.flower);
+    } else if (d === 'stripes') {
+      band(true, 38 * k, 76 * k, .7, c.flower);
+    } else if (d === 'plaid') {
+      band(true, 70 * k, 170 * k, .4, c.flower); band(false, 70 * k, 170 * k, .4, c.flower);
+      ctx.globalAlpha = .9; ctx.fillStyle = c.leaf;
+      for (let p = 100 * k; p < W; p += 170 * k) ctx.fillRect(p, 0, 4 * k, H);
+      for (let p = 100 * k; p < H; p += 170 * k) ctx.fillRect(0, p, W, 4 * k);
+    }
+    ctx.restore();
+  };
+
+  const plate = (ctx, cx, cy, w, h, col, k) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 22 * k); ctx.fill();
+  };
+
+  const miniCal = (ctx, st, cx, y0, w, k, color) => {
+    const names = 'SMTWTFS', cw = w / 7, ch = 46 * k, x0 = cx - w / 2;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = fontOf(st, 22 * k); ctx.fillStyle = color; ctx.globalAlpha = .55;
+    for (let i = 0; i < 7; i++) ctx.fillText(names[(st.start + i) % 7], x0 + cw * (i + .5), y0);
+    ctx.globalAlpha = 1; ctx.font = fontOf(st, 24 * k);
+    const lead = (new Date(st.year, st.m, 1).getDay() - st.start + 7) % 7, days = new Date(st.year, st.m + 1, 0).getDate();
+    for (let d = 1; d <= days; d++) { const i = lead + d - 1; ctx.fillText(d, x0 + cw * (i % 7 + .5), y0 + ch * (Math.floor(i / 7) + 1)); }
+  };
+
+  const draw = (ctx, W, H, st) => {
+    const k = H / 600, c = st, g = GROUP_OF[st.d];
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
+    const big = 230 * k;
+    if (g === 0) {
+      sprig(ctx, st.d, c, W + 10 * k, -30 * k, Math.PI * .8, 1.05 * k, 1);
+      sprig(ctx, st.d, c, W + 20 * k, 30 * k, Math.PI * 1.02, .72 * k, -1);
+      sprig(ctx, st.d, c, -10 * k, H + 30 * k, -Math.PI * .2, 1.05 * k, 1);
+      sprig(ctx, st.d, c, -20 * k, H - 30 * k, Math.PI * .02, .72 * k, -1);
+      text(ctx, st, label(st), W / 2, H / 2, big, c.text, W * .5);
+    } else if (g === 1) {
+      pattern(ctx, W, H, st.d, c, k);
+      ctx.font = fontOf(st, big * .8);
+      const tw = Math.min(ctx.measureText(label(st)).width, W * .5);
+      plate(ctx, W / 2, H / 2, tw + 120 * k, big * 1.05, c.bg, k);
+      text(ctx, st, label(st), W / 2, H / 2, big * .8, c.text, W * .5);
+    } else if (st.d === 'plain') {
+      text(ctx, st, label(st), W / 2, H / 2, big, c.text, W * .6);
+    } else if (st.d === 'lines') {
+      const tw = text(ctx, st, label(st, true), W / 2, H / 2, 80 * k, c.text, W * .55, 14 * k);
+      ctx.fillStyle = c.leaf;
+      ctx.fillRect(W / 2 - tw / 2 - 210 * k, H / 2 - 2 * k, 170 * k, 4 * k);
+      ctx.fillRect(W / 2 + tw / 2 + 40 * k, H / 2 - 2 * k, 170 * k, 4 * k);
+    } else if (st.d === 'cal1') {
+      text(ctx, st, label(st, true), W / 2, 92 * k, 46 * k, c.text, W * .5, 8 * k);
+      miniCal(ctx, st, W / 2, 170 * k, 520 * k, k, c.text);
+    } else if (st.d === 'cal2') {
+      const w = 560 * k;
+      plate(ctx, W / 2, 95 * k, w, 92 * k, c.flower, k);
+      text(ctx, st, label(st, true), W / 2, 97 * k, 44 * k, c.text, w * .9, 6 * k);
+      miniCal(ctx, st, W / 2, 188 * k, w * .92, k, c.text);
+    } else if (st.d === 'num1') {
+      const str = st.mode === 'month' ? String(st.m + 1).padStart(2, '0') + ' ' + label(st) : st.mode === 'week' ? 'W ' + String(st.w).padStart(2, '0') : label(st);
+      text(ctx, st, str, W / 2, H / 2, 190 * k, c.text, W * .7);
+    } else if (st.d === 'num2') {
+      const n = st.mode === 'month' ? String(st.m + 1).padStart(2, '0') : st.mode === 'week' ? String(st.w).padStart(2, '0') : label(st).slice(0, 2);
+      ctx.fillStyle = c.text; ctx.beginPath(); ctx.arc(W / 2, H * .42, 125 * k, 0, 7); ctx.fill();
+      text(ctx, st, n, W / 2, H * .43, 120 * k, c.bg, 200 * k);
+      text(ctx, st, st.mode === 'week' ? 'WEEK' : label(st, true), W / 2, H * .42 + 175 * k, 40 * k, c.text, W * .6, 10 * k);
+    }
+  };
+
+  /* ---------- panel ---------- */
+  const out = $('out');
+  const render = () => {
+    const [W, H] = SIZES[s.size];
+    out.width = W; out.height = H;
+    draw(out.getContext('2d'), W, H, s);
+    try { localStorage.setItem('coverMaker', JSON.stringify(s)); } catch {}
+  };
+
+  $('designs').innerHTML = GROUPS.map(([name, ds]) => `<h2>${name}</h2><div class="designs">` +
+    ds.map(([id, n]) => `<button data-d="${id}" aria-label="${n}"><canvas width="300" height="150"></canvas>${n}</button>`).join('') + '</div>').join('');
+  const thumbs = () => {
+    for (const b of document.querySelectorAll('[data-d]')) {
+      const cv = b.querySelector('canvas');
+      draw(cv.getContext('2d'), 300, 150, { ...s, ...THEMES[THEME_OF[b.dataset.d]], d: b.dataset.d, mode: 'month', m: 0 });
+      b.setAttribute('aria-pressed', b.dataset.d === s.d);
+    }
+  };
+
+  $('presets').innerHTML = ORDER.map(t => `<button data-p="${t}" aria-label="${t}" style="background:${THEMES[t].bg}"></button>`).join('');
+  $('m').innerHTML = MON.map((n, i) => `<option value="${i}">${n.slice(0, 3)}</option>`).join('');
+  $('fonts').innerHTML = Object.entries(FONTS).map(([id, [f, w, n]]) => `<button data-f="${id}"><b style="font-family:'${f}';font-weight:${w}">Ag</b>${n}</button>`).join('');
+  $('size').innerHTML = Object.entries(SIZES).map(([id, [w, h, n]]) => `<button data-s="${id}">${n}<br>${w}×${h}</button>`).join('');
+  $('start').innerHTML = [[6, 'Saturday'], [0, 'Sunday'], [1, 'Monday']].map(([v, n]) => `<button data-st="${v}">${n}</button>`).join('');
+
+  const colours = () => {
+    const names = ROWS[GROUP_OF[s.d]];
+    $('colours').innerHTML = [['leaf', names[0]], ['flower', names[1]], ['bg', 'Background'], ['text', 'Label text']].map(([key, n]) =>
+      `<div class="r"><span>${n}</span><input type="color" data-k="${key}" value="${s[key]}" aria-label="${n} colour"><input type="text" data-h="${key}" value="${s[key]}" maxlength="7" aria-label="${n} hex"></div>`).join('');
+  };
+
+  const sync = () => {
+    for (const b of document.querySelectorAll('[data-p]')) b.setAttribute('aria-pressed', ['bg','text','leaf','flower'].every(k => THEMES[b.dataset.p][k] === s[k]));
+    for (const b of document.querySelectorAll('[data-f]')) b.setAttribute('aria-pressed', b.dataset.f === s.font);
+    for (const b of document.querySelectorAll('[data-s]')) b.setAttribute('aria-pressed', b.dataset.s === s.size);
+    for (const b of document.querySelectorAll('[data-st]')) b.setAttribute('aria-pressed', +b.dataset.st === s.start);
+    $('m').value = s.m; $('w').value = s.w; $('c').value = s.c; $('year').value = s.year;
+    document.querySelector(`[name=mode][value=${s.mode}]`).checked = true;
+    colours(); thumbs(); render();
+  };
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.d) Object.assign(s, THEMES[THEME_OF[t.dataset.d]], { d: t.dataset.d });
+    else if (t.dataset.p) Object.assign(s, THEMES[t.dataset.p]);
+    else if (t.dataset.f) s.font = t.dataset.f;
+    else if (t.dataset.s) s.size = t.dataset.s;
+    else if (t.dataset.st) s.start = +t.dataset.st;
+    else return;
+    sync();
+  });
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (t.dataset.k) { s[t.dataset.k] = t.value; t.nextElementSibling.value = t.value; }
+    else if (t.dataset.h) { if (!/^#[0-9a-f]{6}$/i.test(t.value)) return; s[t.dataset.h] = t.value.toLowerCase(); t.previousElementSibling.value = s[t.dataset.h]; }
+    else if (t.id === 'm') { s.m = +t.value; s.mode = 'month'; }
+    else if (t.id === 'w') { s.w = Math.min(53, Math.max(1, +t.value || 1)); s.mode = 'week'; }
+    else if (t.id === 'c') { s.c = t.value; s.mode = 'custom'; }
+    else if (t.id === 'year') { s.year = +t.value || s.year; }
+    else if (t.name === 'mode') s.mode = t.value;
+    else return;
+    document.querySelector(`[name=mode][value=${s.mode}]`).checked = true;
+    for (const b of document.querySelectorAll('[data-p]')) b.setAttribute('aria-pressed', ['bg','text','leaf','flower'].every(k => THEMES[b.dataset.p][k] === s[k]));
+    if (t.dataset.k || t.dataset.h) thumbs();
+    render();
+  });
+
+  const save = (cv, name) => new Promise(res => cv.toBlob(b => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name + '.png';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); res();
+  }, 'image/png'));
+  const fname = st => (st.mode === 'month' ? MON[st.m] : st.mode === 'week' ? 'Week ' + st.w : st.c || 'cover') + ' - ' + st.d;
+  $('dl').onclick = () => save(out, fname(s));
+  $('dl12').onclick = async () => {
+    const [W, H] = SIZES[s.size], cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    for (let i = 0; i < 12; i++) {
+      const g = GROUP_OF[s.d], d = g === 0 ? GROUPS[0][1][i % 6][0] : s.d;
+      const st = { ...s, ...THEMES[ORDER[i % 6]], d, mode: 'month', m: i };
+      draw(cv.getContext('2d'), W, H, st);
+      await save(cv, String(i + 1).padStart(2, '0') + ' ' + MON[i]);
+      await new Promise(r => setTimeout(r, 350));
+    }
+  };
+  $('embed').onclick = async () => {
+    const p = new URLSearchParams({ embed: 1 });
+    for (const [k, v] of Object.entries(s)) p.set(k, String(v).replace('#', ''));
+    const url = location.href.split(/[?#]/)[0] + '?' + p;
+    try { await navigator.clipboard.writeText(url); $('embed').textContent = 'Copied'; } catch { prompt('Copy this link', url); }
+    setTimeout(() => $('embed').textContent = 'Copy embed link', 1500);
+  };
+
+  const fams = Object.values(FONTS).map(([f, w]) => document.fonts.load(`${w} 40px "${f}"`));
+  sync();
+  Promise.all(fams).then(sync, sync);
+}
+</script>
+</body>
+</html>
