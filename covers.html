@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cover maker</title>
 <meta name="robots" content="noindex, nofollow">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Nunito:wght@900&family=Comfortaa:wght@700&family=Source+Serif+4:opsz,wght@8..60,700&family=Archivo+Black&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Quicksand:wght@700&family=Comfortaa:wght@700&family=Source+Serif+4:opsz,wght@8..60,700&family=Archivo+Black&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; min-width: 0; }
   body { margin: 0; font: 14px/1.5 Inter, system-ui, sans-serif; color: #33312c; background: linear-gradient(135deg, #f6eefc, #eef6fb 50%, #f3f8ee); min-height: 100vh; }
@@ -103,7 +103,7 @@
   const GROUP_OF = {}, THEME_OF = {};
   GROUPS.forEach(([, ds], g) => ds.forEach(([id], i) => { GROUP_OF[id] = g; THEME_OF[id] = ORDER[i]; }));
   const ROWS = [['Leaves and stems','Flowers and buds'], ['Lines','Pattern'], ['Lines','Accent']];
-  const FONTS = { default:['Nunito',900,'Default'], rounded:['Comfortaa',700,'Rounded'], serif:['Source Serif 4',700,'Serif'], block:['Archivo Black',400,'Block'] };
+  const FONTS = { default:['Quicksand',700,'Default'], rounded:['Comfortaa',700,'Rounded'], serif:['Source Serif 4',700,'Serif'], block:['Archivo Black',400,'Block'] };
   const SIZES = { cover:[1500,600,'Cover'], gallery:[1200,720,'Gallery'], wide:[1500,400,'Slim'] };
   const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
