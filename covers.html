@@ -19,7 +19,7 @@
   h2 { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: #6b6760; margin: 0 0 10px; text-transform: uppercase; }
   .designs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
   @media (max-width: 560px) { .designs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .designs button { background: none; border: 2px solid transparent; border-radius: 10px; padding: 4px; cursor: pointer; font: 10px Inter, sans-serif; color: #6b6760; text-transform: uppercase; letter-spacing: .03em; }
+  .designs button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: none; border: 2px solid transparent; border-radius: 10px; padding: 4px; cursor: pointer; font: 10px Inter, sans-serif; color: #6b6760; text-transform: uppercase; letter-spacing: .03em; }
   .designs button[aria-pressed=true] { border-color: #8fae7c; background: #fff; }
   .designs canvas { width: 100%; display: block; border-radius: 6px; margin-bottom: 4px; }
   .presets { display: flex; gap: 10px; margin-bottom: 18px; }
@@ -188,20 +188,21 @@
   const sprig = (ctx, kind, c, x, y, a, sc, flip) => {
     ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sc, sc * flip);
     const L = 300, B = 26, P = t => [t * L, -Math.sin(t * Math.PI) * B];
-    ctx.strokeStyle = c.leaf; ctx.fillStyle = c.leaf; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+    ctx.strokeStyle = c.leaf; ctx.fillStyle = c.leaf; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
     ctx.beginPath(); for (let t = 0; t <= 1.001; t += .05) ctx.lineTo(...P(t)); ctx.stroke();
-    [[.1, 1], [.2, -1], [.42, 1], [.5, -1], [.74, 1], [.82, -1]].forEach(([t, sd]) => { const [px, py] = P(t); leaf(ctx, px, py, sd * .85 - .1, 50 - t * 18); });
-    [[.32, -1], [.62, 1]].forEach(([t, sd]) => {
-      const [px, py] = P(t), ang = sd * .7, len = 92;
+    [[.08, 1], [.16, -1], [.4, 1], [.48, -1], [.7, 1], [.78, -1], [.9, 1]].forEach(([t, sd]) => { const [px, py] = P(t); leaf(ctx, px, py, sd * .85 - .1, 62 - t * 20); });
+    [[.26, -1], [.5, 1], [.72, -1]].forEach(([t, sd]) => {
+      const [px, py] = P(t), ang = sd * .7, len = 100;
       const ex = px + Math.cos(ang) * len, ey = py + Math.sin(ang) * len;
       ctx.strokeStyle = c.leaf; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(px + Math.cos(ang - sd * .3) * len * .5, py + Math.sin(ang - sd * .3) * len * .5, ex, ey); ctx.stroke();
-      ctx.fillStyle = c.leaf; leaf(ctx, px + Math.cos(ang) * len * .45, py + Math.sin(ang) * len * .45, ang + sd * .9, 34);
-      flower(ctx, kind, c, ex, ey, ang, 20);
+      ctx.fillStyle = c.leaf; leaf(ctx, px + Math.cos(ang) * len * .45, py + Math.sin(ang) * len * .45, ang + sd * .9, 44);
+      flower(ctx, kind, c, ex, ey, ang, 27);
+      if (kind !== 'lily' && kind !== 'lavender') flower(ctx, kind, c, px + Math.cos(ang) * len * .7 + sd * 18, py + Math.sin(ang) * len * .7 - 14, ang + 1, 18);
     });
     const [tx, ty] = P(1);
-    flower(ctx, kind, c, tx, ty, 0, 24);
-    if (kind !== 'lily' && kind !== 'lavender') { flower(ctx, kind, c, ...P(.9), .4, 15); }
+    flower(ctx, kind, c, tx, ty, 0, 32);
+    if (kind !== 'lily' && kind !== 'lavender') { flower(ctx, kind, c, ...P(.86), .4, 20); flower(ctx, kind, c, ...P(.6), 1.2, 16); }
     ctx.restore();
   };
 
@@ -255,10 +256,12 @@
     ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
     const big = 230 * k;
     if (g === 0) {
-      sprig(ctx, st.d, c, W + 10 * k, -30 * k, Math.PI * .8, 1.05 * k, 1);
-      sprig(ctx, st.d, c, W + 20 * k, 30 * k, Math.PI * 1.02, .72 * k, -1);
-      sprig(ctx, st.d, c, -10 * k, H + 30 * k, -Math.PI * .2, 1.05 * k, 1);
-      sprig(ctx, st.d, c, -20 * k, H - 30 * k, Math.PI * .02, .72 * k, -1);
+      sprig(ctx, st.d, c, W + 20 * k, -20 * k, Math.PI * .84, 1.45 * k, 1);
+      sprig(ctx, st.d, c, W + 30 * k, 60 * k, Math.PI * 1.03, 1.05 * k, -1);
+      sprig(ctx, st.d, c, W - 60 * k, -40 * k, Math.PI * .62, .9 * k, -1);
+      sprig(ctx, st.d, c, -20 * k, H + 20 * k, -Math.PI * .16, 1.45 * k, 1);
+      sprig(ctx, st.d, c, -30 * k, H - 60 * k, Math.PI * .03, 1.05 * k, -1);
+      sprig(ctx, st.d, c, 60 * k, H + 40 * k, -Math.PI * .38, .9 * k, -1);
       text(ctx, st, label(st), W / 2, H / 2, big, c.text, W * .5);
     } else if (g === 1) {
       pattern(ctx, W, H, st.d, c, k);
