@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icon maker</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Quicksand:wght@700&family=Comfortaa:wght@700&family=Nunito:wght@800&family=Source+Serif+4:opsz,wght@8..60,700&family=IBM+Plex+Mono:wght@600&family=Fredoka:wght@600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; font: 14px/1.5 Inter, system-ui, sans-serif; color: #33312c; background: linear-gradient(135deg, #f6eefc, #eef6fb 50%, #f3f8ee); min-height: 100vh; }
+  nav { display: flex; gap: 6px; justify-content: center; padding: 14px; }
+  nav a { padding: 6px 14px; border-radius: 99px; color: #6b6760; text-decoration: none; }
+  nav a[aria-current] { background: #fff; color: #33312c; }
+  main { max-width: 1180px; margin: 0 auto; padding: 0 16px 32px; display: grid; gap: 18px; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; }
+  @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } }
+  .card { background: rgba(255,255,255,.75); border-radius: 16px; padding: 16px 18px; }
+  #out { width: 100%; height: auto; display: block; border-radius: 10px; border: 6px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  h2 { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: #6b6760; margin: 0 0 10px; text-transform: uppercase; }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 12px; margin-top: 18px; }
+  .icons button { aspect-ratio: 1; border: 3px solid transparent; border-radius: 22px; padding: 0; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.05); }
+  .icons button[aria-pressed=true] { border-color: #8fae7c; }
+  .icons canvas { width: 100%; height: 100%; display: block; }
+  .presets { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .presets button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(0,0,0,.06); cursor: pointer; padding: 0; }
+  .presets button[aria-pressed=true] { outline: 2px solid #8fae7c; outline-offset: 2px; }
+  .box { background: rgba(255,255,255,.7); border-radius: 12px; padding: 4px 12px; margin-bottom: 18px; }
+  .r { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #efece8; }
+  .r:last-child { border-bottom: 0; }
+  .r input[type=color] { width: 30px; height: 30px; border: 0; border-radius: 50%; padding: 0; background: none; cursor: pointer; }
+  .r input[type=text] { width: 86px; font: 12px ui-monospace, monospace; padding: 6px 8px; border: 1px solid #e3dfda; border-radius: 6px; text-transform: uppercase; }
+  .t { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #efece8; }
+  .t:last-child { border-bottom: 0; }
+  .t select, .t input[type=text] { font: inherit; padding: 6px 8px; border: 1px solid #e3dfda; border-radius: 6px; background: #fff; width: 150px; }
+  .t input[type=range] { width: 150px; accent-color: #8fae7c; }
+  .t em { color: #8a867f; font-size: 12px; }
+  .actions { display: grid; gap: 8px; }
+  .actions button { min-height: 44px; border: 0; border-radius: 10px; font: 600 14px Inter, sans-serif; cursor: pointer; background: #7d9a6c; color: #fff; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #387dc9; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<nav><a href="customize.html">Calendar</a><a href="covers.html">Covers</a><a href="icons.html" aria-current="page">Icons</a></nav>
+<main>
+  <div class="card">
+    <canvas id="out" width="1500" height="600"></canvas>
+    <div class="icons" id="icons"></div>
+  </div>
+  <div class="card">
+    <h2>Colour presets</h2>
+    <div class="presets" id="presets"></div>
+    <h2>Colours</h2>
+    <div class="box" id="colours"></div>
+    <h2>Icon size</h2>
+    <div class="box"><label class="t">Size <span><input type="range" id="size" min="50" max="130" step="5"> <span id="sizev"></span></span></label></div>
+    <h2>Cover image text</h2>
+    <div class="box">
+      <label class="t"><span>Custom text <em>(max 15)</em></span><input type="text" id="text" maxlength="15" placeholder="BOOKS"></label>
+      <label class="t">Font <select id="font"></select></label>
+    </div>
+    <h2>Download</h2>
+    <div class="box">
+      <label class="t">File format <em>(cover)</em><select id="fmt"><option value="png">PNG (sharper)</option><option value="jpg">JPG (smaller)</option></select></label>
+      <label class="t">Resolution <em>(cover)</em><select id="res"><option value="2">High resolution</option><option value="1">Standard</option></select></label>
+    </div>
+    <div class="actions">
+      <button id="dlCover">Download cover image</button>
+      <button id="dlGallery">Download gallery image (JPG)</button>
+      <button id="dlIcon">Download icon (PNG)</button>
+    </div>
+  </div>
+</main>
+<script>
+{
+  const PRESETS = { green:['#a8d97f','#e9f5df'], blue:['#a9c4f5','#e5edfb'], purple:['#d7b4f8','#efe4fa'],
+    yellow:['#f5d76e','#fbf4dc'], orange:['#f7aa63','#fcecdc'], pink:['#f5a3c0','#fbe4ec'] };
+  // Notion's own fonts are Inter (Default), Lyon (Serif) and iA Writer Mono (Mono); closest free matches here
+  const FONTS = { quicksand:['Quicksand',700,'Quicksand'], inter:['Inter',700,'Notion Default'], serif:['Source Serif 4',700,'Notion Serif'],
+    mono:['IBM Plex Mono',600,'Notion Mono'], nunito:['Nunito',800,'Nunito'], comfortaa:['Comfortaa',700,'Comfortaa'], fredoka:['Fredoka',600,'Fredoka'] };
+
+  /* ---------- icon geometry, 100 x 100 box. b = glass body, d = white detail (s = stroke width), c = detail in icon colour ---------- */
+  const rr = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 -${r} ${r}h-${w - 2 * r}a${r} ${r} 0 0 1 -${r} -${r}v-${h - 2 * r}a${r} ${r} 0 0 1 ${r} -${r}Z`;
+  const ci = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 -${2 * r} 0Z`;
+  const DISC = ci(50, 50, 36);
+  const star = (cx, cy, R, r) => 'M' + Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; return `${(cx + q * Math.cos(a)).toFixed(1)} ${(cy + q * Math.sin(a)).toFixed(1)}`; }).join('L') + 'Z';
+  const ICONS = {
+    briefcase: [{ b: rr(34, 16, 32, 24, 8) + rr(41, 23, 18, 12, 3), eo: 1 }, { b: rr(12, 31, 76, 52, 11) }, { d: 'M14 55H86', s: 2.5, a: .55 }, { d: rr(43, 49, 14, 11, 3.5) }],
+    folder: [{ b: 'M12 30a7 7 0 0 1 7-7h19l8 8h35a7 7 0 0 1 7 7v38a7 7 0 0 1-7 7H19a7 7 0 0 1-7-7Z' }, { b: rr(12, 40, 76, 43, 8) }, { d: rr(55, 51, 23, 15, 4), a: .9 }, { c: 'M59 56h15M59 61h9', s: 2.5 }],
+    check: [{ b: DISC }, { d: 'M33 51L45 63L68 38', s: 9 }],
+    notebook: [{ b: rr(22, 13, 56, 74, 9) }, { d: 'M34 13V87', s: 3, a: .5 }, { d: 'M44 33h23M44 44h17', s: 5 }, { d: rr(64, 13, 8, 24, 2), a: .95 }],
+    target: [{ b: DISC }, { d: ci(50, 50, 23), s: 6 }, { d: ci(50, 50, 9) }, { d: 'M50 50L77 23', s: 5 }, { d: 'M70 16l9 0 0 9', s: 5 }],
+    home: [{ b: 'M50 13L87 44a4.5 4.5 0 0 1-3 8H79V79a7 7 0 0 1-7 7H28a7 7 0 0 1-7-7V52H16a4.5 4.5 0 0 1-3-8Z' }, { d: rr(40, 48, 9, 9, 2.5) + rr(51, 48, 9, 9, 2.5) + rr(40, 59, 9, 9, 2.5) + rr(51, 59, 9, 9, 2.5) }],
+    inbox: [{ b: rr(23, 16, 54, 40, 7) }, { d: 'M33 27h34M33 36h26', s: 4.5 }, { b: rr(12, 45, 76, 40, 10) }, { d: 'M14 58H34l6 8h20l6-8H86', s: 3.5 }],
+    clock: [{ b: DISC }, { d: ci(50, 50, 27), s: 3, a: .55 }, { d: 'M50 31V50L63 58', s: 6 }],
+    notes: [{ b: rr(18, 14, 56, 70, 10) }, { d: 'M29 31h31M29 42h34M29 53h21', s: 5 }, { d: 'M57 79L81 55l9 9L66 88l-11 2Z' }],
+    flag: [{ b: rr(30, 13, 8, 64, 4) }, { b: 'M38 17H76a2 2 0 0 1 1.6 3.2L69 31l8.6 10.8A2 2 0 0 1 76 45H38Z' }, { b: 'M12 87C12 71 56 71 56 87Z' }],
+    health: [{ b: 'M50 85C22 66 10 50 10 35C10 22 20 14 31 14C40 14 46 19 50 25C54 19 60 14 69 14C80 14 90 22 90 35C90 50 78 66 50 85Z' }, { d: 'M20 46H35L42 33L51 59L57 44H70', s: 5 }, { d: ci(74, 70, 12), a: .95 }, { c: 'M74 64v12M68 70h12', s: 3.5 }],
+    layers: [{ b: 'M50 53L87 69L50 85L13 69Z' }, { b: 'M50 37L87 53L50 69L13 53Z' }, { b: 'M50 15L87 33L50 51L13 33Z' }],
+    calendar: [{ b: rr(14, 22, 72, 64, 11) }, { b: rr(29, 11, 8, 20, 4) + rr(63, 11, 8, 20, 4) }, { d: 'M16 41H84', s: 2.5, a: .55 }, { d: rr(26, 50, 10, 9, 3) + rr(45, 50, 10, 9, 3) + rr(64, 50, 10, 9, 3) + rr(26, 66, 10, 9, 3) + rr(45, 66, 10, 9, 3) + rr(64, 66, 10, 9, 3) }],
+    bookmark: [{ b: DISC }, { d: 'M38 27h24a3 3 0 0 1 3 3v42l-15-10l-15 10V30a3 3 0 0 1 3-3Z' }],
+    fitness: [{ b: DISC }, { d: ci(57, 28, 6.5) }, { d: 'M53 39L46 56L58 64L55 78M46 56L37 70M51 42L63 50L71 46M51 42L41 46L34 54', s: 6 }],
+    creative: [{ b: 'M50 13C73 13 89 28 89 46C89 58 81 62 73 62C65 62 60 66 62 74C64 82 58 87 50 87C28 87 11 70 11 50C11 29 28 13 50 13Z' }, { d: ci(31, 44, 6.5) + ci(43, 29, 6.5) + ci(61, 28, 6.5) + ci(30, 62, 6.5) }, { d: 'M63 75L86 39l5 3L69 79Z' }],
+    dashboard: [{ b: rr(14, 14, 32, 32, 8) }, { b: rr(54, 14, 32, 32, 8) }, { b: rr(14, 54, 32, 32, 8) }, { b: rr(54, 54, 32, 32, 8) }],
+    ideas: [{ b: DISC }, { d: 'M50 26C60 26 67 33 67 42C67 49 62 53 60 58H40C38 53 33 49 33 42C33 33 40 26 50 26Z' }, { d: 'M42 64h16M44 71h12', s: 4.5 }],
+    books: [{ b: rr(14, 18, 17, 68, 5) }, { b: rr(35, 18, 17, 68, 5) }, { b: 'M57 23l15-3.5a3 3 0 0 1 3.6 2.3l12 59a3 3 0 0 1-2.3 3.6L71 87.5a3 3 0 0 1-3.6-2.3l-12-59A3 3 0 0 1 57 23Z' }, { d: 'M14 31h17M14 73h17M35 31h17M35 73h17', s: 3.5, a: .85 }],
+    list: [{ b: DISC }, { d: ci(35, 36, 4.5) + ci(35, 50, 4.5) + ci(35, 64, 4.5) }, { d: 'M45 36h22M45 50h22M45 64h22', s: 5.5 }],
+    quotes: [{ b: rr(14, 16, 72, 58, 13) + 'M30 70L25 88L47 72Z' }, { d: ci(38, 50, 6) + ci(60, 50, 6) }, { d: 'M34 48c0-8 3-12 9-15M56 48c0-8 3-12 9-15', s: 5 }],
+    globe: [{ b: DISC }, { d: ci(50, 50, 23), s: 3.5 }, { d: 'M27 50H73M50 27C38 37 38 63 50 73C62 63 62 37 50 27Z', s: 3.5 }],
+    finance: [{ b: 'M20 30L58 15a4 4 0 0 1 5 2.5L68 30Z' }, { b: rr(12, 28, 76, 54, 11) }, { d: rr(56, 44, 32, 22, 7), a: .92 }, { c: ci(66, 55, 4) }],
+    star: [{ b: DISC }, { d: star(50, 51, 24, 10.5) }],
+  };
+  const NAMES = Object.keys(ICONS);
+
+  /* ---------- colour helpers ---------- */
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
+  const rgba = (h, a) => `rgba(${hex(h).join(',')},${a})`;
+  const P2D = {};
+  const path = d => P2D[d] ||= new Path2D(d);
+
+  // frosted glass: coloured glow, top-lit gradient body, soft top sheen, thin white inner rim, white glyph with glow
+  const drawIcon = (ctx, name, color, x, y, size) => {
+    ctx.save(); ctx.translate(x, y); ctx.scale(size / 100, size / 100);
+    const k = size / 100, top = mix(color, '#ffffff', .4), deep = mix(color, '#000000', .12);
+    ICONS[name].forEach(L => {
+      if (L.b) {
+        const p = path(L.b), rule = L.eo ? 'evenodd' : 'nonzero';
+        ctx.save();
+        ctx.shadowColor = rgba(color, .75); ctx.shadowBlur = 20 * k; ctx.shadowOffsetY = 6 * k;
+        ctx.fillStyle = color; ctx.fill(p, rule);
+        ctx.restore();
+        const g = ctx.createLinearGradient(0, 10, 0, 90);
+        g.addColorStop(0, top); g.addColorStop(.55, color); g.addColorStop(1, deep);
+        ctx.fillStyle = g; ctx.fill(p, rule);
+        ctx.save(); ctx.clip(p, rule);
+        const sh = ctx.createLinearGradient(0, 8, 0, 55);
+        sh.addColorStop(0, 'rgba(255,255,255,.55)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = sh; ctx.fillRect(0, 0, 100, 55);
+        ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 2.4; ctx.stroke(p);
+        ctx.restore();
+      } else {
+        const p = path(L.d || L.c), white = !!L.d;
+        ctx.save();
+        ctx.globalAlpha = L.a || 1;
+        ctx.shadowColor = white ? 'rgba(255,255,255,.9)' : rgba(color, .4); ctx.shadowBlur = 5 * k;
+        ctx.fillStyle = ctx.strokeStyle = white ? '#ffffff' : mix(color, '#000000', .15);
+        ctx.lineCap = ctx.lineJoin = 'round';
+        if (L.s) { ctx.lineWidth = L.s; ctx.stroke(p); } else ctx.fill(p);
+        ctx.restore();
+      }
+    });
+    ctx.restore();
+  };
+
+  const fontOf = (px) => `${FONTS[s.font][1]} ${px}px "${FONTS[s.font][0]}"`;
+  // the same glass treatment on the title text
+  const glassText = (ctx, str, x, y, px, color) => {
+    ctx.font = fontOf(px); ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.letterSpacing = (px * .04) + 'px';
+    ctx.save(); ctx.shadowColor = rgba(color, .75); ctx.shadowBlur = px * .18; ctx.shadowOffsetY = px * .05;
+    ctx.fillStyle = color; ctx.fillText(str, x, y); ctx.restore();
+    const g = ctx.createLinearGradient(0, y - px * .45, 0, y + px * .45);
+    g.addColorStop(0, mix(color, '#ffffff', .3)); g.addColorStop(.6, mix(color, '#000000', .04)); g.addColorStop(1, mix(color, '#000000', .14));
+    ctx.fillStyle = g; ctx.fillText(str, x, y);
+    const sh = ctx.createLinearGradient(0, y - px * .4, 0, y + px * .05);
+    sh.addColorStop(0, 'rgba(255,255,255,.55)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sh; ctx.fillText(str, x, y);
+    ctx.letterSpacing = '0px';
+  };
+
+  // what: 'cover' (icon + text), 'gallery' (icon only on colour), 'icon' (transparent square)
+  const render = (ctx, W, H, what) => {
+    ctx.clearRect(0, 0, W, H);
+    if (what !== 'icon') { ctx.fillStyle = s.bg; ctx.fillRect(0, 0, W, H); }
+    const scale = s.size / 100;
+    if (what === 'icon') { const z = W * .78 * scale; drawIcon(ctx, s.icon, s.color, (W - z) / 2, (H - z) / 2, z); return; }
+    const txt = what === 'cover' ? s.text.trim() : '';
+    const z = H * (txt ? .5 : .56) * scale;
+    if (!txt) { drawIcon(ctx, s.icon, s.color, (W - z) / 2, (H - z) / 2, z); return; }
+    let px = H * .36 * Math.min(scale, 1.1);
+    ctx.font = fontOf(px); ctx.letterSpacing = (px * .04) + 'px';
+    let tw = ctx.measureText(txt).width; ctx.letterSpacing = '0px';
+    const gap = H * .07, maxW = W * .86;
+    if (z + gap + tw > maxW) { const f = (maxW - z - gap) / tw; px *= f; tw *= f; }
+    const x0 = (W - (z + gap + tw)) / 2;
+    drawIcon(ctx, s.icon, s.color, x0, (H - z) / 2, z);
+    glassText(ctx, txt, x0 + z + gap, H / 2 + px * .04, px, s.color);
+  };
+
+  /* ---------- state + UI ---------- */
+  const $ = id => document.getElementById(id);
+  let s = { icon: 'check', color: PRESETS.purple[0], bg: PRESETS.purple[1], size: 100, text: '', font: 'quicksand', fmt: 'png', res: '2' };
+  try { Object.assign(s, JSON.parse(localStorage.getItem('iconMaker') || '{}')); } catch {}
+  if (!ICONS[s.icon]) s.icon = 'check';
+  if (!FONTS[s.font]) s.font = 'quicksand';
+
+  const out = $('out'), octx = out.getContext('2d');
+  const tiles = NAMES.map(n => {
+    const b = document.createElement('button'); b.setAttribute('aria-label', n); b.dataset.icon = n;
+    const c = document.createElement('canvas'); c.width = c.height = 160; b.append(c); $('icons').append(b);
+    b.onclick = () => { s.icon = n; update(); };
+    return [b, c];
+  });
+  Object.entries(PRESETS).forEach(([n, [col, bg]]) => {
+    const b = document.createElement('button'); b.style.background = col; b.setAttribute('aria-label', n + ' preset');
+    b.onclick = () => { s.color = col; s.bg = bg; update(); }; $('presets').append(b);
+  });
+  [['color', 'Icon'], ['bg', 'Background']].forEach(([key, label]) => {
+    const row = document.createElement('label'); row.className = 'r';
+    row.innerHTML = `<span>${label}</span><input type="color" data-k="${key}"><input type="text" data-k="${key}" maxlength="7" aria-label="${label} hex">`;
+    $('colours').append(row);
+  });
+  Object.entries(FONTS).forEach(([k, [, , label]]) => $('font').add(new Option(label, k)));
+  $('colours').addEventListener('input', e => {
+    const v = e.target.value.trim(), h = v[0] === '#' ? v : '#' + v;
+    if (/^#[0-9a-f]{6}$/i.test(h)) { s[e.target.dataset.k] = h.toLowerCase(); update(e.target); }
+  });
+  $('size').oninput = e => { s.size = +e.target.value; update(); };
+  $('text').oninput = e => { s.text = e.target.value; update(e.target); };
+  $('font').onchange = e => { s.font = e.target.value; update(); };
+  $('fmt').onchange = e => { s.fmt = e.target.value; update(); };
+  $('res').onchange = e => { s.res = e.target.value; update(); };
+
+  const update = skip => {
+    localStorage.setItem('iconMaker', JSON.stringify(s));
+    document.querySelectorAll('#colours input').forEach(i => { if (i !== skip) i.value = i.type === 'color' ? s[i.dataset.k] : s[i.dataset.k].toUpperCase(); });
+    document.querySelectorAll('#presets button').forEach((b, i) => b.setAttribute('aria-pressed', Object.values(PRESETS)[i][0] === s.color && Object.values(PRESETS)[i][1] === s.bg));
+    $('size').value = s.size; $('sizev').textContent = s.size + '%';
+    if (skip !== $('text')) $('text').value = s.text;
+    $('font').value = s.font; $('fmt').value = s.fmt; $('res').value = s.res;
+    $('dlCover').textContent = `Download cover image (${s.fmt.toUpperCase()})`;
+    render(octx, out.width, out.height, 'cover');
+    tiles.forEach(([b, c]) => {
+      b.setAttribute('aria-pressed', b.dataset.icon === s.icon);
+      b.style.background = s.bg;
+      const x = c.getContext('2d'); x.clearRect(0, 0, 160, 160); drawIcon(x, b.dataset.icon, s.color, 22, 20, 116);
+    });
+  };
+
+  const save = (W, H, what, type, name) => {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    render(c.getContext('2d'), W, H, what);
+    c.toBlob(blob => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); },
+      type === 'jpg' ? 'image/jpeg' : 'image/png', .95);
+  };
+  const base = () => (s.text.trim() || s.icon).replace(/[^\w -]/g, '').trim() || 'cover';
+  // Notion covers crop best at 1500 x 600; gallery cards at 3:2; page icons at 280 px or more
+  $('dlCover').onclick = () => save(1500 * s.res, 600 * s.res, 'cover', s.fmt, `${base()} cover.${s.fmt}`);
+  $('dlGallery').onclick = () => save(1200, 800, 'gallery', 'jpg', `${s.icon} gallery.jpg`);
+  $('dlIcon').onclick = () => save(512, 512, 'icon', 'png', `${s.icon} icon.png`);
+
+  document.fonts.ready.then(() => update());
+  update();
+}
+</script>
+</body>
+</html>
